@@ -13,6 +13,7 @@ services:
     environment:
       - MONGO_URI=mongodb://mongo:27017/access_revocation
       - JWT_SECRET=your-super-secret-key
+      - JWT_EXPIRY=86400000
       - ADMIN_SIGNUP_CODE=my-secret-code
       - CLIENT_ORIGIN=http://localhost:3000
     depends_on:
