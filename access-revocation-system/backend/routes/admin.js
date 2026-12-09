@@ -58,9 +58,16 @@ router.put('/users/:id/revoke', async (req, res) => {
 });
 
 router.get('/history', async (req, res) => {
-  const filter = req.query.userId ? { userId: req.query.userId } : {};
-  const logs = await AccessLog.find(filter).sort({ createdAt: -1 });
-  res.json(logs);
+  try {
+    const filter = req.query.userId ? { userId: req.query.userId } : {};
+    const logs = await AccessLog.find(filter)
+      .populate({ path: 'userId', select: 'name', transform: (user, id) => user || { _id: id, name: 'Deleted identity' } })
+      .populate({ path: 'performedBy', select: 'name', transform: (user, id) => user || { _id: id, name: 'Deleted identity' } })
+      .sort({ createdAt: -1 });
+    res.json(logs);
+  } catch {
+    res.status(500).json({ error: 'Failed to load access history' });
+  }
 });
 
 export default router;   
